@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohamed Alas3d — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600&family=Noto+Kufi+Arabic:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root {
+  --neon: #00f5ff;
+  --neon2: #7b2fff;
+  --neon3: #ff2f7b;
+  --gold: #ffd700;
+  --bg: #020408;
+  --surface: rgba(255,255,255,0.03);
+  --glass: rgba(0,245,255,0.06);
+  --text: #e8f4f8;
+  --muted: rgba(232,244,248,0.45);
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Syne', sans-serif;
+  --font-arabic: 'Noto Kufi Arabic', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  cursor:none;
+}
+[dir="rtl"] body{font-family:var(--font-arabic)}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;top:0;left:0;width:12px;height:12px;background:var(--neon);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,background .2s;mix-blend-mode:screen}
+#cursor-ring{position:fixed;top:0;left:0;width:40px;height:40px;border:1px solid rgba(0,245,255,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease-out,width .2s,height .2s}
+body:hover #cursor{opacity:1}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 4rem;
+  background:rgba(2,4,8,.6);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,245,255,.08);
+}
+.nav-logo{
+  font-family:var(--font-display);
+  font-size:1rem;font-weight:900;
+  letter-spacing:.2em;
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;
+}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{
+  color:var(--muted);font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;
+  transition:color .3s;
+}
+.nav-links a:hover{color:var(--neon)}
+#lang-btn{
+  background:none;border:1px solid rgba(0,245,255,.3);
+  color:var(--neon);font-size:.78rem;letter-spacing:.1em;
+  padding:.4rem 1rem;border-radius:20px;cursor:pointer;
+  transition:all .3s;font-family:var(--font-display);
+}
+#lang-btn:hover{background:rgba(0,245,255,.1);border-color:var(--neon)}
+
+/* ── HERO ── */
+#hero{
+  position:relative;height:100vh;width:100%;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+#hero-canvas{position:absolute;inset:0;z-index:0}
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  pointer-events:none;
+}
+.hero-sub{
+  font-size:.75rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--neon);margin-bottom:1.5rem;
+  font-family:var(--font-display);
+  opacity:0;transform:translateY(20px);
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(2.5rem,8vw,7rem);
+  font-weight:900;letter-spacing:.05em;
+  line-height:1;
+  background:linear-gradient(135deg,#fff 0%,var(--neon) 40%,var(--neon2) 80%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px rgba(0,245,255,.3));
+  opacity:0;transform:translateY(30px);
+}
+.hero-profession{
+  margin-top:1.2rem;font-size:1rem;letter-spacing:.2em;
+  color:var(--muted);text-transform:uppercase;
+  opacity:0;transform:translateY(20px);
+}
+.hero-cta{
+  margin-top:3rem;display:flex;gap:1.2rem;justify-content:center;
+  opacity:0;transform:translateY(20px);
+}
+.btn-primary{
+  padding:.85rem 2.2rem;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  border:none;border-radius:40px;color:#000;
+  font-family:var(--font-display);font-size:.78rem;font-weight:700;
+  letter-spacing:.1em;cursor:pointer;pointer-events:all;
+  transition:transform .2s,box-shadow .2s;
+  text-decoration:none;display:inline-block;
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 40px rgba(0,245,255,.4)}
+.btn-ghost{
+  padding:.85rem 2.2rem;
+  background:none;border:1px solid rgba(0,245,255,.4);
+  border-radius:40px;color:var(--neon);
+  font-family:var(--font-display);font-size:.78rem;font-weight:700;
+  letter-spacing:.1em;cursor:pointer;pointer-events:all;
+  transition:all .2s;text-decoration:none;display:inline-block;
+}
+.btn-ghost:hover{background:rgba(0,245,255,.08);border-color:var(--neon)}
+
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  color:var(--muted);font-size:.7rem;letter-spacing:.2em;z-index:2;
+  animation:bounceY 2s ease-in-out infinite;
+}
+.scroll-hint::after{
+  content:'';display:block;width:1px;height:40px;
+  background:linear-gradient(to bottom,var(--neon),transparent);
+}
+@keyframes bounceY{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* ── SECTIONS ── */
+section{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:6rem 2rem;overflow:hidden;
+}
+.section-inner{max-width:1100px;width:100%;margin:0 auto}
+.section-tag{
+  font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;
+  color:var(--neon);font-family:var(--font-display);
+  margin-bottom:1rem;opacity:.7;
+}
+.section-heading{
+  font-family:var(--font-display);
+  font-size:clamp(2rem,5vw,4rem);font-weight:900;
+  letter-spacing:.05em;line-height:1.1;
+  margin-bottom:1.5rem;
+}
+[dir="rtl"] .section-heading,[dir="rtl"] .section-tag{
+  font-family:var(--font-arabic);letter-spacing:0;
+}
+
+/* ── ABOUT ── */
+#about{background:radial-gradient(ellipse at 20% 50%,rgba(123,47,255,.06) 0%,transparent 60%)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.about-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(0,245,255,.12);
+  border-radius:24px;padding:3rem;
+  position:relative;overflow:hidden;
+  transform:perspective(800px) rotateY(-8deg);
+  transition:transform .5s;
+}
+.about-card:hover{transform:perspective(800px) rotateY(0deg)}
+.about-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,245,255,.04),rgba(123,47,255,.04));
+  pointer-events:none;
+}
+.about-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--neon),var(--neon2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:1.8rem;font-weight:900;color:#000;
+  margin-bottom:1.5rem;
+  box-shadow:0 0 40px rgba(0,245,255,.4);
+}
+.about-name-card{font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:.3rem}
+.about-role-card{color:var(--neon);font-size:.8rem;letter-spacing:.15em;margin-bottom:1.5rem}
+.contact-row{display:flex;flex-direction:column;gap:.6rem;margin-top:1.5rem}
+.contact-item{
+  display:flex;align-items:center;gap:.75rem;
+  font-size:.82rem;color:var(--muted);
+}
+.contact-icon{
+  width:30px;height:30px;border-radius:8px;
+  background:rgba(0,245,255,.1);border:1px solid rgba(0,245,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;
+}
+.about-text{font-size:1.05rem;line-height:1.8;color:var(--muted)}
+.about-text strong{color:var(--neon)}
+
+/* ── SKILLS ── */
+#skills{background:radial-gradient(ellipse at 80% 50%,rgba(0,245,255,.05) 0%,transparent 60%)}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:3rem}
+.skill-card{
+  background:var(--surface);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:20px;padding:2rem 1.5rem;
+  text-align:center;
+  position:relative;overflow:hidden;
+  transition:transform .3s,border-color .3s,box-shadow .3s;
+  cursor:default;
+}
+.skill-card:hover{
+  transform:translateY(-8px) scale(1.02);
+  border-color:var(--neon);
+  box-shadow:0 20px 60px rgba(0,245,255,.15);
+}
+.skill-card::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--neon),var(--neon2));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s;
+}
+.skill-card:hover::before{transform:scaleX(1)}
+.skill-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.skill-name{font-family:var(--font-display);font-size:.9rem;font-weight:700;letter-spacing:.1em;color:var(--text)}
+.skill-bar-wrap{margin-top:1rem;height:3px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.skill-bar{height:100%;background:linear-gradient(90deg,var(--neon),var(--neon2));border-radius:3px;transform:scaleX(0);transform-origin:left;transition:transform 1s ease}
+.skill-card:hover .skill-bar{transform:scaleX(1)}
+
+/* ── PROJECTS ── */
+#projects{background:var(--bg)}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;margin-top:3rem}
+.project-card{
+  border-radius:24px;overflow:hidden;position:relative;
+  background:var(--surface);border:1px solid rgba(255,255,255,.06);
+  transition:transform .4s,box-shadow .4s;
+  cursor:pointer;min-height:380px;
+  display:flex;flex-direction:column;
+}
+.project-card:hover{
+  transform:translateY(-12px);
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+}
+.project-scene{
+  height:220px;position:relative;overflow:hidden;flex-shrink:0;
+}
+.project-scene canvas{width:100%!important;height:100%!important}
+.project-info{padding:1.8rem}
+.project-tag{
+  font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--neon);margin-bottom:.5rem;font-family:var(--font-display);
+}
+.project-title{
+  font-family:var(--font-display);font-size:1.1rem;font-weight:700;
+  margin-bottom:.7rem;
+}
+.project-desc{font-size:.85rem;color:var(--muted);line-height:1.7}
+.project-link{
+  display:inline-flex;align-items:center;gap:.4rem;
+  margin-top:1.2rem;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--neon);font-family:var(--font-display);cursor:pointer;
+  transition:gap .2s;
+}
+.project-link:hover{gap:.8rem}
+
+/* ── CONTACT ── */
+#contact{
+  background:radial-gradient(ellipse at center bottom,rgba(123,47,255,.08) 0%,transparent 60%);
+  text-align:center;
+}
+.contact-glow{
+  display:inline-block;
+  font-family:var(--font-display);font-size:clamp(2rem,6vw,5rem);font-weight:900;
+  letter-spacing:.05em;margin-bottom:1.5rem;
+  background:linear-gradient(135deg,var(--neon),var(--neon2),var(--neon3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 60px rgba(0,245,255,.2));
+}
+.contact-subtitle{font-size:1.1rem;color:var(--muted);max-width:500px;margin:0 auto 2.5rem;line-height:1.8}
+.contact-chips{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin-top:2rem}
+.contact-chip{
+  padding:.7rem 1.6rem;
+  border:1px solid rgba(0,245,255,.25);
+  border-radius:40px;font-size:.82rem;color:var(--muted);
+  background:var(--glass);backdrop-filter:blur(10px);
+  display:flex;align-items:center;gap:.6rem;
+  transition:all .3s;
+}
+.contact-chip:hover{border-color:var(--neon);color:var(--neon)}
+
+/* ── FOOTER ── */
+footer{
+  padding:2rem 4rem;
+  border-top:1px solid rgba(0,245,255,.06);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.75rem;color:rgba(232,244,248,.3);
+  letter-spacing:.1em;
+}
+
+/* ── PARTICLES OVERLAY ── */
+#particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.4}
+
+/* ── REVEAL ── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── LOADING ── */
+#loading{
+  position:fixed;inset:0;z-index:9999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;
+}
+.loader-ring{
+  width:80px;height:80px;border-radius:50%;
+  border:2px solid rgba(0,245,255,.15);
+  border-top-color:var(--neon);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-family:var(--font-display);font-size:.75rem;letter-spacing:.4em;color:var(--neon);opacity:.7}
+
+/* ── GLOW LINE ── */
+.glow-line{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--neon),var(--neon2),transparent);
+  opacity:.3;margin:0;
+}
+
+/* ── RTL ADJUSTMENTS ── */
+[dir="rtl"] .section-tag,[dir="rtl"] .project-tag{letter-spacing:0}
+[dir="rtl"] .nav-links{direction:rtl}
+[dir="rtl"] .about-text,[dir="rtl"] .contact-subtitle,[dir="rtl"] .project-desc{font-family:var(--font-arabic)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .nav-links{display:none}
+  .about-grid{grid-template-columns:1fr;gap:2rem}
+  .about-card{transform:none}
+  footer{flex-direction:column;gap:1rem;text-align:center}
+}
+</style>
+</head>
+<body>
+<div id="loading">
+  <div class="loader-ring"></div>
+  <div class="loader-text">INITIALIZING</div>
+</div>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">MA3D</a>
+  <ul class="nav-links">
+    <li><a href="#about" data-en="About" data-ar="عن">About</a></li>
+    <li><a href="#skills" data-en="Skills" data-ar="المهارات">Skills</a></li>
+    <li><a href="#projects" data-en="Projects" data-ar="المشاريع">Projects</a></li>
+    <li><a href="#contact" data-en="Contact" data-ar="تواصل">Contact</a></li>
+  </ul>
+  <button id="lang-btn">عربي</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-sub" data-en="Software Engineer · Full Stack Developer" data-ar="مهندس برمجيات · مطور متكامل">Software Engineer · Full Stack Developer</p>
+    <h1 class="hero-title">MOHAMED<br>ALAS3D</h1>
+    <p class="hero-profession" data-en="Information Engineering" data-ar="هندسة المعلومات">Information Engineering</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary" data-en="View Projects" data-ar="استعرض المشاريع">View Projects</a>
+      <a href="#contact" class="btn-ghost" data-en="Get In Touch" data-ar="تواصل معي">Get In Touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint" data-en="SCROLL" data-ar="مرر">SCROLL</div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="about-card reveal">
+        <div class="about-avatar">M</div>
+        <div class="about-name-card" data-en="Mohamed Alas3d" data-ar="محمد العاس3د">Mohamed Alas3d</div>
+        <div class="about-role-card" data-en="Full Stack Developer" data-ar="مطور متكامل">Full Stack Developer</div>
+        <p style="font-size:.82rem;color:var(--muted)" data-en="Information Engineering Graduate" data-ar="خريج هندسة المعلومات">Information Engineering Graduate</p>
+        <div class="contact-row">
+          <div class="contact-item"><div class="contact-icon">✉</div>mohamed7alas3d@gmail.com</div>
+          <div class="contact-item"><div class="contact-icon">☎</div>0992866341</div>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:.2s">
+        <p class="section-tag" data-en="About Me" data-ar="عن نفسي">About Me</p>
+        <h2 class="section-heading" data-en="Crafting Digital<br>Experiences" data-ar="صانع<br>التجارب الرقمية">Crafting Digital<br>Experiences</h2>
+        <p class="about-text" data-en="I'm a passionate <strong>Full Stack Developer</strong> and Information Engineering graduate with a deep love for building immersive, high-performance digital experiences. I blend creative design with cutting-edge technology to create products that don't just work — they inspire." data-ar="أنا مطور <strong>متكامل</strong> وخريج هندسة المعلومات، شغوف ببناء تجارب رقمية غامرة وعالية الأداء. أمزج بين التصميم الإبداعي والتقنيات المتطورة لإنشاء منتجات لا تعمل فحسب، بل تُلهم.">I'm a passionate <strong>Full Stack Developer</strong> and Information Engineering graduate with a deep love for building immersive, high-performance digital experiences. I blend creative design with cutting-edge technology to create products that don't just work — they inspire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <p class="section-tag reveal" data-en="Technical Skills" data-ar="المهارات التقنية">Technical Skills</p>
+    <h2 class="section-heading reveal" data-en="Arsenal of<br>Technologies" data-ar="ترسانة<br>التقنيات">Arsenal of<br>Technologies</h2>
+    <div class="skills-grid">
+      <div class="skill-card reveal" style="--delay:0s;transition-delay:0s">
+        <span class="skill-icon">⚡</span>
+        <div class="skill-name">JavaScript</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.92"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:.1s">
+        <span class="skill-icon">🐘</span>
+        <div class="skill-name">PHP</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.88"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:.2s">
+        <span class="skill-icon">🌐</span>
+        <div class="skill-name">HTML / CSS</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.95"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:.3s">
+        <span class="skill-icon">🧊</span>
+        <div class="skill-name">Three.js</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.80"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:.4s">
+        <span class="skill-icon">🗄</span>
+        <div class="skill-name">Databases</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.85"></div></div>
+      </div>
+      <div class="skill-card reveal" style="transition-delay:.5s">
+        <span class="skill-icon">⚙️</span>
+        <div class="skill-name">Full Stack</div>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="--w:.90"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-tag reveal" data-en="Featured Work" data-ar="أبرز الأعمال">Featured Work</p>
+    <h2 class="section-heading reveal" data-en="Selected<br>Projects" data-ar="المشاريع<br>المختارة">Selected<br>Projects</h2>
+    <div class="projects-grid">
+
+      <div class="project-card reveal" style="transition-delay:0s">
+        <div class="project-scene" id="scene-realestate"></div>
+        <div class="project-info">
+          <p class="project-tag" data-en="Web Application" data-ar="تطبيق ويب">Web Application</p>
+          <h3 class="project-title" data-en="Real Estate Platform" data-ar="منصة العقارات">Real Estate Platform</h3>
+          <p class="project-desc" data-en="A premium property listing platform featuring advanced search, virtual tours, and seamless agent-client communication." data-ar="منصة متميزة لإدراج العقارات مع بحث متقدم وجولات افتراضية وتواصل سلس بين الوكلاء والعملاء.">A premium property listing platform featuring advanced search, virtual tours, and seamless agent-client communication.</p>
+          <div class="project-link" data-en="View Project →" data-ar="← عرض المشروع">View Project →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.1s">
+        <div class="project-scene" id="scene-restaurant"></div>
+        <div class="project-info">
+          <p class="project-tag" data-en="Full Stack App" data-ar="تطبيق متكامل">Full Stack App</p>
+          <h3 class="project-title" data-en="Restaurant System" data-ar="نظام المطعم">Restaurant System</h3>
+          <p class="project-desc" data-en="Complete restaurant management with online ordering, table reservations, kitchen dashboard, and analytics." data-ar="إدارة مطعم كاملة مع طلبات عبر الإنترنت وحجز الطاولات ولوحة تحكم المطبخ والتحليلات.">Complete restaurant management with online ordering, table reservations, kitchen dashboard, and analytics.</p>
+          <div class="project-link" data-en="View Project →" data-ar="← عرض المشروع">View Project →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.2s">
+        <div class="project-scene" id="scene-cleaning"></div>
+        <div class="project-info">
+          <p class="project-tag" data-en="Service Platform" data-ar="منصة خدمات">Service Platform</p>
+          <h3 class="project-title" data-en="Cleaning Company" data-ar="شركة تنظيف">Cleaning Company</h3>
+          <p class="project-desc" data-en="Booking & management platform for cleaning services — scheduling, staff tracking, customer portal and invoicing." data-ar="منصة حجز وإدارة لخدمات التنظيف مع جدولة وتتبع الموظفين وبوابة العملاء والفواتير.">Booking & management platform for cleaning services — scheduling, staff tracking, customer portal and invoicing.</p>
+          <div class="project-link" data-en="View Project →" data-ar="← عرض المشروع">View Project →</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="transition-delay:.3s">
+        <div class="project-scene" id="scene-coffee"></div>
+        <div class="project-info">
+          <p class="project-tag" data-en="E-commerce" data-ar="تجارة إلكترونية">E-commerce</p>
+          <h3 class="project-title" data-en="Coffee Shop" data-ar="مقهى">Coffee Shop</h3>
+          <p class="project-desc" data-en="Artisan coffee brand website with loyalty program, menu showcase, online ordering and delivery tracking system." data-ar="موقع علامة قهوة حرفية مع برنامج ولاء وعرض القائمة والطلب عبر الإنترنت ونظام تتبع التوصيل.">Artisan coffee brand website with loyalty program, menu showcase, online ordering and delivery tracking system.</p>
+          <div class="project-link" data-en="View Project →" data-ar="← عرض المشروع">View Project →</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-tag reveal" data-en="Let's Build Together" data-ar="لنبني معاً">Let's Build Together</p>
+    <div class="contact-glow reveal" data-en="Get In Touch" data-ar="تواصل معي">Get In Touch</div>
+    <p class="contact-subtitle reveal" data-en="Ready to bring your vision to life? Let's create something extraordinary together." data-ar="هل أنت مستعد لإحياء رؤيتك؟ لنصنع شيئاً استثنائياً معاً.">Ready to bring your vision to life? Let's create something extraordinary together.</p>
+    <div class="hero-cta reveal">
+      <a href="mailto:mohamed7alas3d@gmail.com" class="btn-primary" data-en="Send Email" data-ar="أرسل بريداً">Send Email</a>
+    </div>
+    <div class="contact-chips reveal">
+      <div class="contact-chip">✉ mohamed7alas3d@gmail.com</div>
+      <div class="contact-chip">☎ 0992866341</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="nav-logo">MA3D</span>
+  <span data-en="© 2025 Mohamed Alas3d — All rights reserved" data-ar="© 2025 محمد العاس3د — جميع الحقوق محفوظة">© 2025 Mohamed Alas3d — All rights reserved</span>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════
+   LANGUAGE SYSTEM
+════════════════════════════════════════════════════ */
+let lang = 'en';
+const langBtn = document.getElementById('lang-btn');
+
+function setLang(l){
+  lang = l;
+  const html = document.documentElement;
+  html.setAttribute('lang', l === 'ar' ? 'ar' : 'en');
+  html.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr');
+  langBtn.textContent = l === 'ar' ? 'EN' : 'عربي';
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    el.innerHTML = el.getAttribute('data-' + l) || el.getAttribute('data-en');
+  });
+}
+langBtn.addEventListener('click',()=> setLang(lang === 'en' ? 'ar' : 'en'));
+
+/* ════════════════════════════════════════════════════
+   CUSTOM CURSOR
+════════════════════════════════════════════════════ */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function animCursor(){
+  rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.project-card,.skill-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.width='60px';ring.style.height='60px'});
+  el.addEventListener('mouseleave',()=>{cursor.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='40px';ring.style.height='40px'});
+});
+
+/* ════════════════════════════════════════════════════
+   AMBIENT PARTICLES (2D canvas, lightweight)
+════════════════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('particles-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<80;i++) pts.push({x:Math.random()*1920,y:Math.random()*1080,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,a:Math.random()});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      p.a=.3+.3*Math.sin(Date.now()*.001+p.x);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,245,255,${p.a})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ════════════════════════════════════════════════════
+   HERO 3D SCENE (Three.js)
+════════════════════════════════════════════════════ */
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,.1,100);
+  camera.position.set(0,0,6);
+
+  // Central icosahedron (holographic)
+  const geo=new THREE.IcosahedronGeometry(1.6,1);
+  const mat=new THREE.MeshStandardMaterial({
+    color:0x00f5ff,wireframe:true,transparent:true,opacity:.35,
+    emissive:0x00f5ff,emissiveIntensity:.3
+  });
+  const mesh=new THREE.Mesh(geo,mat);
+  scene.add(mesh);
+
+  // Inner solid
+  const geoInner=new THREE.IcosahedronGeometry(1.2,0);
+  const matInner=new THREE.MeshStandardMaterial({
+    color:0x7b2fff,transparent:true,opacity:.12,
+    roughness:.2,metalness:.8
+  });
+  const inner=new THREE.Mesh(geoInner,matInner);
+  scene.add(inner);
+
+  // Ring
+  const ringGeo=new THREE.TorusGeometry(2.4,.025,8,80);
+  const ringMat=new THREE.MeshBasicMaterial({color:0x00f5ff,transparent:true,opacity:.25});
+  const ringMesh=new THREE.Mesh(ringGeo,ringMat);
+  ringMesh.rotation.x=Math.PI/2.5;
+  scene.add(ringMesh);
+
+  const ringGeo2=new THREE.TorusGeometry(3,.02,8,80);
+  const ringMat2=new THREE.MeshBasicMaterial({color:0x7b2fff,transparent:true,opacity:.15});
+  const ringMesh2=new THREE.Mesh(ringGeo2,ringMat2);
+  ringMesh2.rotation.x=Math.PI/1.6;ringMesh2.rotation.z=.4;
+  scene.add(ringMesh2);
+
+  // Floating dots
+  const dotGeo=new THREE.BufferGeometry();
+  const dotCount=200;const pos=new Float32Array(dotCount*3);
+  for(let i=0;i<dotCount;i++){
+    const theta=Math.random()*Math.PI*2;const phi=Math.acos(2*Math.random()-1);
+    const r=3+Math.random()*4;
+    pos[i*3]=r*Math.sin(phi)*Math.cos(theta);
+    pos[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
+    pos[i*3+2]=r*Math.cos(phi);
+  }
+  dotGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const dotMat=new THREE.PointsMaterial({color:0x00f5ff,size:.04,transparent:true,opacity:.7});
+  scene.add(new THREE.Points(dotGeo,dotMat));
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0xffffff,.3));
+  const p1=new THREE.PointLight(0x00f5ff,2,20);p1.position.set(3,3,3);scene.add(p1);
+  const p2=new THREE.PointLight(0x7b2fff,1.5,20);p2.position.set(-3,-2,2);scene.add(p2);
+
+  let mx2=0,my2=0;
+  window.addEventListener('mousemove',e=>{mx2=(e.clientX/window.innerWidth-.5)*2;my2=-(e.clientY/window.innerHeight-.5)*2});
+  window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight)});
+
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);t+=.005;
+    mesh.rotation.y=t;mesh.rotation.x=t*.3;
+    inner.rotation.y=-t*.7;inner.rotation.z=t*.2;
+    ringMesh.rotation.z=t*.2;ringMesh2.rotation.y=t*.15;
+    camera.position.x+=(mx2*.8-camera.position.x)*.04;
+    camera.position.y+=(my2*.5-camera.position.y)*.04;
+    camera.lookAt(0,0,0);
+    renderer.render(scene,camera);
+  })();
+})();
+
+/* ════════════════════════════════════════════════════
+   PROJECT MINI SCENES
+════════════════════════════════════════════════════ */
+function makeProjectScene(containerId, buildFn){
+  const container=document.getElementById(containerId);
+  if(!container) return;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const W=container.offsetWidth||300,H=220;
+  renderer.setSize(W,H);
+  container.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(50,W/H,.1,100);
+  camera.position.set(0,1,5);camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0xffffff,.5));
+  buildFn(scene);
+  let t=0;
+  (function anim(){requestAnimationFrame(anim);t+=.01;buildFn.tick&&buildFn.tick(t);renderer.render(scene,camera)})();
+  return {scene,camera,renderer};
+}
+
+// Real Estate: floating buildings
+(function(){
+  const s=new THREE.Scene();
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const c=document.getElementById('scene-realestate');
+  if(!c)return;
+  r.setSize(c.offsetWidth||300,220);r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  c.appendChild(r.domElement);
+  const cam=new THREE.PerspectiveCamera(50,(c.offsetWidth||300)/220,.1,100);
+  cam.position.set(0,3,7);cam.lookAt(0,0,0);
+  s.add(new THREE.AmbientLight(0xffffff,.4));
+  const pl=new THREE.PointLight(0x00f5ff,2,20);pl.position.set(3,5,3);s.add(pl);
+  const colors=[0x00f5ff,0x7b2fff,0xff2f7b,0x00f5ff,0xffd700];
+  const buildings=[];
+  for(let i=0;i<8;i++){
+    const h=.5+Math.random()*2.5;
+    const g=new THREE.BoxGeometry(.4,h,.4);
+    const m=new THREE.MeshStandardMaterial({color:colors[i%colors.length],transparent:true,opacity:.6,roughness:.3,metalness:.8,emissive:colors[i%colors.length],emissiveIntensity:.15});
+    const mesh=new THREE.Mesh(g,m);
+    mesh.position.set((Math.random()-.5)*5,h/2-1,(Math.random()-.5)*3);
+    mesh._oy=mesh.position.y;mesh._speed=.5+Math.random();
+    s.add(mesh);buildings.push(mesh);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);t+=.008;
+    buildings.forEach(b=>b.position.y=b._oy+Math.sin(t*b._speed)*.15);
+    r.render(s,cam);
+  })();
+})();
+
+// Restaurant: floating torus (plate)
+(function(){
+  const s=new THREE.Scene();
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const c=document.getElementById('scene-restaurant');
+  if(!c)return;
+  r.setSize(c.offsetWidth||300,220);r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  c.appendChild(r.domElement);
+  const cam=new THREE.PerspectiveCamera(50,(c.offsetWidth||300)/220,.1,100);
+  cam.position.set(0,2,5);cam.lookAt(0,0,0);
+  s.add(new THREE.AmbientLight(0xffffff,.5));
+  const pl=new THREE.PointLight(0xff8c42,3,15);pl.position.set(2,3,2);s.add(pl);
+  const pl2=new THREE.PointLight(0xff2f7b,1.5,10);pl2.position.set(-2,-1,2);s.add(pl2);
+
+  const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1,.12,32),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.1,metalness:.6}));
+  s.add(plate);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.7,16,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xc0c0c0,transparent:true,opacity:.4,roughness:.1,metalness:.9}));
+  dome.position.y=.08;s.add(dome);
+
+  const spheres=[];
+  for(let i=0;i<6;i++){
+    const ang=i/6*Math.PI*2;
+    const sm=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshStandardMaterial({color:[0xff6b6b,0xffd93d,0x6bcb77,0xff8c42,0x4d96ff,0xff2f7b][i],emissive:[0xff6b6b,0xffd93d,0x6bcb77,0xff8c42,0x4d96ff,0xff2f7b][i],emissiveIntensity:.3}));
+    sm.position.set(Math.cos(ang)*1.6,.3+i*.1,Math.sin(ang)*1.6);
+    sm._ang=ang;sm._r=1.6;
+    s.add(sm);spheres.push(sm);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);t+=.012;
+    plate.rotation.y=t*.3;
+    spheres.forEach((sp,i)=>{
+      sp.position.x=Math.cos(sp._ang+t*.5)*sp._r;
+      sp.position.z=Math.sin(sp._ang+t*.5)*sp._r;
+      sp.position.y=.3+Math.sin(t*2+i)*.2;
+    });
+    r.render(s,cam);
+  })();
+})();
+
+// Cleaning: sparkle particles
+(function(){
+  const s=new THREE.Scene();
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const c=document.getElementById('scene-cleaning');
+  if(!c)return;
+  r.setSize(c.offsetWidth||300,220);r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  c.appendChild(r.domElement);
+  const cam=new THREE.PerspectiveCamera(50,(c.offsetWidth||300)/220,.1,100);
+  cam.position.set(0,0,5);cam.lookAt(0,0,0);
+  s.add(new THREE.AmbientLight(0xffffff,.8));
+  const pl=new THREE.PointLight(0x00f5ff,2,15);pl.position.set(0,3,3);s.add(pl);
+
+  // Central clean shape
+  const cube=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.15,roughness:0,metalness:.9}));
+  s.add(cube);
+  const wireframe=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),new THREE.MeshBasicMaterial({color:0x00f5ff,wireframe:true,transparent:true,opacity:.4}));
+  s.add(wireframe);
+
+  // Sparkles
+  const sparks=[];
+  const sparkGeo=new THREE.SphereGeometry(.04,4,4);
+  for(let i=0;i<40;i++){
+    const m=new THREE.MeshBasicMaterial({color:Math.random()>.5?0x00f5ff:0xffffff,transparent:true,opacity:Math.random()});
+    const sp=new THREE.Mesh(sparkGeo,m);
+    sp.position.set((Math.random()-.5)*4,(Math.random()-.5)*4,(Math.random()-.5)*2);
+    sp._speed=.5+Math.random()*2;sp._offset=Math.random()*Math.PI*2;
+    s.add(sp);sparks.push(sp);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);t+=.01;
+    cube.rotation.y=t*.4;cube.rotation.x=t*.2;
+    wireframe.rotation.y=t*.4;wireframe.rotation.x=t*.2;
+    sparks.forEach(sp=>{sp.material.opacity=.3+.7*Math.abs(Math.sin(t*sp._speed+sp._offset));sp.position.y+=Math.sin(t*sp._speed)*.005});
+    r.render(s,cam);
+  })();
+})();
+
+// Coffee: cup + steam + beans
+(function(){
+  const s=new THREE.Scene();
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  const c=document.getElementById('scene-coffee');
+  if(!c)return;
+  r.setSize(c.offsetWidth||300,220);r.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  c.appendChild(r.domElement);
+  const cam=new THREE.PerspectiveCamera(50,(c.offsetWidth||300)/220,.1,100);
+  cam.position.set(0,1.5,5);cam.lookAt(0,0,0);
+  s.add(new THREE.AmbientLight(0xffffff,.4));
+  const pl=new THREE.PointLight(0xffa040,3,15);pl.position.set(2,3,2);s.add(pl);
+
+  // Cup (cylinder)
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.6,.45,1.2,16),new THREE.MeshStandardMaterial({color:0x2a1506,roughness:.4,metalness:.2}));
+  cup.position.y=-.3;s.add(cup);
+  // Coffee surface
+  const coffee=new THREE.Mesh(new THREE.CircleGeometry(.58,24),new THREE.MeshStandardMaterial({color:0x4a2000,roughness:.8}));
+  coffee.rotation.x=-Math.PI/2;coffee.position.y=.31;s.add(coffee);
+  // Saucer
+  const saucer=new THREE.Mesh(new THREE.CylinderGeometry(1,.9,.08,24),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.3,metalness:.5}));
+  saucer.position.y=-1;s.add(saucer);
+
+  // Steam particles
+  const steamPts=[];
+  const steamGeo=new THREE.BufferGeometry();
+  const sPos=new Float32Array(20*3);
+  for(let i=0;i<20;i++){sPos[i*3]=(Math.random()-.5)*.6;sPos[i*3+1]=.4+i*.08;sPos[i*3+2]=(Math.random()-.5)*.3}
+  steamGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+  const steamMat=new THREE.PointsMaterial({color:0xffffff,size:.06,transparent:true,opacity:.3});
+  const steam=new THREE.Points(steamGeo,steamMat);s.add(steam);
+
+  // Coffee beans
+  const beans=[];
+  for(let i=0;i<8;i++){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshStandardMaterial({color:0x3a1a00,roughness:.6}));
+    const ang=i/8*Math.PI*2;
+    b.position.set(Math.cos(ang)*2,.5+Math.random(),Math.sin(ang)*2);
+    b._ang=ang;b._r=2+Math.random()*.5;
+    s.add(b);beans.push(b);
+  }
+  let t=0;
+  (function a(){requestAnimationFrame(a);t+=.01;
+    cup.rotation.y=t*.2;
+    // steam wave
+    const sp=steamGeo.attributes.position;
+    for(let i=0;i<20;i++){sp.array[i*3]=Math.sin(t*2+i*.5)*.15;sp.array[i*3+1]=(.4+i*.08+t*.05)%2.5}
+    sp.needsUpdate=true;
+    steamMat.opacity=.2+.15*Math.sin(t);
+    beans.forEach((b,i)=>{
+      b.position.x=Math.cos(b._ang+t*.3)*b._r;
+      b.position.z=Math.sin(b._ang+t*.3)*b._r;
+      b.position.y=.5+Math.sin(t*1.5+i)*.4;
+      b.rotation.x=t;b.rotation.z=t*.7;
+    });
+    r.render(s,cam);
+  })();
+})();
+
+/* ════════════════════════════════════════════════════
+   GSAP SCROLL ANIMATIONS
+════════════════════════════════════════════════════ */
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+gsap.timeline().to('.hero-sub',{opacity:1,y:0,duration:.8,delay:.5})
+  .to('.hero-title',{opacity:1,y:0,duration:1},'-=.4')
+  .to('.hero-profession',{opacity:1,y:0,duration:.8},'-=.6')
+  .to('.hero-cta',{opacity:1,y:0,duration:.8},'-=.5');
+
+// Reveal on scroll
+const reveals=document.querySelectorAll('.reveal');
+reveals.forEach(el=>{
+  ScrollTrigger.create({
+    trigger:el,start:'top 85%',
+    onEnter:()=>el.classList.add('visible'),
+  });
+});
+
+/* ════════════════════════════════════════════════════
+   LOADING SCREEN
+════════════════════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  gsap.to('#loading',{opacity:0,duration:.8,delay:.5,onComplete:()=>{
+    document.getElementById('loading').style.display='none';
+  }});
+});
+</script>
+</body>
+</html>
